@@ -1,0 +1,35 @@
+# Distributed Web Infrastructure - www.foobar.com
+
+## Infrastructure Components
+
+- 1 load balancer: HAProxy
+- 2 servers, each containing: Nginx, app server, codebase, MySQL
+
+## Why each element is added
+
+**HAProxy**: Distributes incoming traffic across both servers to avoid overloading one server and to provide redundancy.
+
+**2 servers**: Eliminates the single-server bottleneck. One server can handle traffic while the other is being maintained.
+
+**MySQL Primary-Replica**: Separates read and write operations for better performance.
+
+## Load Balancer
+
+**Algorithm**: Round-robin — each request is sent to the next server in sequence equally.
+
+**Active-Active setup**: Both servers handle traffic simultaneously.
+Active-Passive: only one server is active; the other is on standby and takes over only if the primary fails.
+
+## Database Primary-Replica Cluster
+
+The Primary node accepts both reads and writes. It replicates all changes to the Replica node. The Replica node accepts reads only — it cannot accept writes.
+
+**For the application**: The app writes to Primary and can read from either node. The Replica reduces load on the Primary for read-heavy workloads.
+
+## Issues
+
+**SPOF**: HAProxy itself is a single point of failure. Also the MySQL Primary — the Replica cannot auto-promote on failure.
+
+**Security**: No firewall configured. No HTTPS — all traffic is unencrypted.
+
+**No monitoring**: No system to detect or alert on failures or performance degradation.
