@@ -1,0 +1,29 @@
+# Secured and Monitored Web Infrastructure - www.foobar.com
+
+## Additional Elements and Why
+
+**3 firewalls**: Filter and block unauthorized traffic before it reaches each component layer.
+
+**SSL certificate**: Enables HTTPS so all traffic between user and server is encrypted.
+
+**3 monitoring clients**: Collect metrics and logs from HAProxy, Server 1, and Server 2 and send them to Sumo Logic.
+
+## Explanations
+
+**Firewalls**: Control incoming/outgoing network traffic based on security rules. They block unauthorized access and protect each layer.
+
+**HTTPS**: Encrypts data in transit to prevent eavesdropping, man-in-the-middle attacks, and data tampering.
+
+**Monitoring**: Tracks availability, performance, errors, and resource usage. Enables alerting before problems become outages.
+
+**How monitoring collects data**: Each monitoring client (agent) runs on the server, collects logs and metrics (CPU, memory, requests, errors), and ships them to Sumo Logic over HTTPS.
+
+**Monitor QPS (Queries Per Second)**: Enable Nginx stub_status module, configure the monitoring agent to scrape it, then create a dashboard in Sumo Logic tracking requests/second over time.
+
+## Issues
+
+**SSL termination at load balancer**: Traffic between HAProxy and the backend servers is unencrypted HTTP. If internal network is compromised, data is exposed.
+
+**Single MySQL Primary**: Only one server accepts writes. If it fails, no writes can be made until manual failover. This is a SPOF for write operations.
+
+**All servers have identical components**: Database, web server, and app server compete for the same resources on each machine. One misbehaving component (e.g. database) can starve the others. Harder to scale or tune individual layers independently.
