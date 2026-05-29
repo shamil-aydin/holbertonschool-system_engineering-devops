@@ -1,0 +1,17 @@
+# Scale Up - www.foobar.com
+
+## Additional Elements and Why
+
+**1 new server**: Provides the hardware capacity needed to split each component onto its own dedicated machine.
+
+**HAProxy 2 (cluster with HAProxy 1)**: The existing single load balancer was a SPOF. Adding a second HAProxy in active-active cluster mode means both handle traffic simultaneously. If one fails, the other continues serving requests without interruption. They use a shared virtual IP (via Keepalived) so failover is seamless.
+
+**Dedicated web server (Nginx)**: Nginx is moved to its own server so it can handle static file serving and SSL termination without competing with application logic for CPU and memory resources.
+
+**Dedicated application server**: The application logic runs on its own machine. It can be scaled, deployed to, or restarted independently without affecting the web or database layer.
+
+**Dedicated database server (MySQL)**: MySQL requires heavy disk I/O and memory. Isolating it on its own machine prevents resource contention with Nginx or the app server, and allows dedicated tuning for database workloads.
+
+## Key Benefit of Split Architecture
+
+Each component (web, app, database) can be scaled independently based on which layer becomes the bottleneck. A traffic spike can be handled by adding more app servers without touching the database layer. A database-heavy workload can be addressed by upgrading only the database server.
