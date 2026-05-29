@@ -1,0 +1,33 @@
+# Simple Web Stack - www.foobar.com
+
+## Infrastructure
+- 1 server (IP: 8.8.8.8)
+- 1 web server: Nginx
+- 1 application server
+- 1 application codebase
+- 1 database: MySQL
+- Domain: foobar.com with www A record → 8.8.8.8
+
+## Explanations
+
+**Server**: A physical/virtual machine hosting all components.
+
+**Domain name role**: Translates human-readable www.foobar.com to IP 8.8.8.8.
+
+**www DNS record type**: A record (maps hostname to IPv4 address).
+
+**Web server role**: Nginx receives HTTP requests, serves static files, forwards dynamic requests to app server.
+
+**Application server role**: Executes business logic, processes requests, returns dynamic content.
+
+**Database role**: MySQL stores and retrieves persistent data.
+
+**Communication protocol**: HTTP/HTTPS over TCP/IP between user browser and server.
+
+## Issues
+
+**SPOF**: Single server = single point of failure. Server down = site down.
+
+**Maintenance downtime**: Deploying new code requires restarting Nginx, causing downtime.
+
+**No scalability**: Cannot handle traffic spikes — one server has limited capacity.
